@@ -4,7 +4,7 @@
 [![release](https://img.shields.io/github/v/release/itigancov/pith)](https://github.com/itigancov/pith/releases/latest)
 [![license](https://img.shields.io/github/license/itigancov/pith)](LICENSE)
 
-A live-Markdown note editor for macOS, built on NSTextView and TextKit 2.
+A live-Markdown note editor for macOS, built on NSTextView and TextKit 2. See it on the [website](https://itigancov.github.io/pith/).
 
 **Status:** early, a prototype. What changed in each release is in the [changelog](CHANGELOG.md).
 
