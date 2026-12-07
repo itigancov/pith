@@ -1,0 +1,34 @@
+name: site
+
+# Deploys the landing page (https://itigancov.github.io/pith/) to this repo's Pages. Its source and build live in
+# itigancov/pith-site; this calls that build and deploys the artifact. Dispatched by pith-site on a merge to its
+# `main`, by scripts/release.sh, or by hand. Not part of the app's CI. pith-site and the release script dispatch it
+# by file name: do not rename.
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    permissions:
+      contents: read
+    uses: itigancov/pith-site/.github/workflows/build.yml@main
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

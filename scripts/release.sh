@@ -16,6 +16,7 @@ esac
 
 repo="itigancov/pith"
 tap="itigancov/homebrew-tap"
+site_workflow="site.yml"
 bundle_id="io.github.itigancov.pith"
 dry_run="${DRY_RUN:-}"
 version="${VERSION:-}"
@@ -126,6 +127,7 @@ if [[ -n "$dry_run" ]]; then
     echo "zip:    $zip"
     echo "sha256: $sha"
     echo "tag:    $tag on $(git rev-parse --short HEAD)"
+    echo "site:   would run: gh workflow run $site_workflow --repo $repo"
     echo "--- release notes ---"
     cat "$notes"
     if [[ $tap_cloned -eq 1 ]]; then echo "--- $cask_path of $tap ---"; else echo "--- $cask_path (the tap is not reachable, the template stands in) ---"; fi
@@ -133,14 +135,19 @@ if [[ -n "$dry_run" ]]; then
     exit 0
 fi
 
-# --- 6-8. Publish: the tag, the GitHub Release, the tap -----------------------------------------------------------
+# --- 6-9. Publish: the tag, the GitHub Release, the site, the tap -------------------------------------------------
 step "Tagging $tag"
 git tag -a "$tag" -m "Pith $version"
 git push origin "$tag"
 
 step "Creating the GitHub Release"
 gh release create "$tag" "$zip" --repo "$repo" --title "Pith $version" --notes-file "$notes" --verify-tag \
-    || die "the tag $tag is pushed, but the Release failed; create it by hand (gh release create $tag $zip) and update the cask (sha256 $sha)"
+    || die "the tag $tag is pushed, but the Release failed; create it by hand (gh release create $tag $zip), start the site deploy (gh workflow run $site_workflow --repo $repo) and update the cask (sha256 $sha)"
+
+# Before the tap, so a failed tap push does not leave the site on the old version. The Release is public: only warn.
+step "Starting the site deploy"
+gh workflow run "$site_workflow" --repo "$repo" \
+    || echo "release: warning: the site deploy did not start; run it by hand: gh workflow run $site_workflow --repo $repo" >&2
 
 step "Updating the cask in $tap"
 mkdir -p "$tapdir/Casks"
